@@ -555,6 +555,90 @@ body {
   .stop { padding: 14px 18px; }
 }
 
+/* Diesel price badge */
+.badge-diesel { background: #3a2a1a; color: #e8c890; }
+
+/* Drive time note */
+.drive-time-note {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  font-style: italic;
+}
+
+/* Day conditions bar (sunrise + weather) */
+.day-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.condition-item {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.weather-note {
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 4px 14px 6px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+  font-style: italic;
+}
+
+/* Fuel estimate card */
+.fuel-estimate-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.fuel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fuel-row:last-of-type { border-bottom: none; }
+
+.fuel-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.fuel-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fuel-total {
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 2px solid var(--green-dark);
+}
+
+.fuel-total .fuel-value {
+  font-size: 16px;
+  color: var(--orange);
+}
+
+.fuel-note {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
 /* Caution box */
 .caution-box {
   background: #3a1a1a;

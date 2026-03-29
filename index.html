@@ -39,10 +39,17 @@
       <strong>Avoids:</strong> Steep grades, toll roads, high overpasses, unsafe overnight areas
     </div>
 
+    <!-- Fuel Cost Estimate -->
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--orange);">⛽</div>
+      Fuel Cost Estimate — Leg 1
+    </div>
+    <div id="fuel-estimate"></div>
+
     <!-- Leg 1 -->
     <div class="section-header">
       <div class="section-icon" style="background: var(--green-mid);">1</div>
-      Leg 1: Falcon → Lake Whitney
+      Leg 1: Falcon → Lake Whitney (275 mi)
     </div>
     <div id="leg1-days"></div>
 
@@ -103,12 +110,16 @@
       }
 
       let meta = '';
-      if (stop.miles || stop.driveTime || stop.exitInfo) {
+      if (stop.miles || stop.driveTime || stop.exitInfo || stop.dieselPrice) {
         meta = '<div class="stop-meta">';
         if (stop.miles) meta += `<span class="badge badge-miles">${stop.miles} mi</span>`;
-        if (stop.driveTime) meta += `<span class="badge badge-time">${stop.driveTime}</span>`;
+        if (stop.driveTime) meta += `<span class="badge badge-time">🚌 ${stop.driveTime}</span>`;
         if (stop.exitInfo) meta += `<span class="badge badge-exit">${stop.exitInfo}</span>`;
+        if (stop.dieselPrice) meta += `<span class="badge badge-diesel">⛽ ${stop.dieselPrice}</span>`;
         meta += '</div>';
+        if (stop.driveTimeNote) {
+          meta += `<div class="drive-time-note">${stop.driveTimeNote}</div>`;
+        }
       }
 
       let amenities = '';
@@ -171,6 +182,23 @@
             ${totalMiles ? `<span class="day-miles">${totalMiles} mi total</span>` : ''}
           </div>`;
 
+        // Sunrise + Weather bar
+        if (day.sunrise || day.weather) {
+          html += '<div class="day-conditions">';
+          if (day.sunrise) {
+            html += `<span class="condition-item">🌅 Sunrise ${day.sunrise}</span>`;
+          }
+          if (day.weather) {
+            html += `<span class="condition-item">🌡️ ${day.weather.high}°/${day.weather.low}°F</span>`;
+            html += `<span class="condition-item">🌧️ ${day.weather.rainChance} rain</span>`;
+            html += `<span class="condition-item">💨 ${day.weather.wind}</span>`;
+          }
+          html += '</div>';
+          if (day.weather && day.weather.notes) {
+            html += `<div class="weather-note">${day.weather.conditions} — ${day.weather.notes}</div>`;
+          }
+        }
+
         day.stops.forEach(stop => {
           html += renderStop(stop);
         });
@@ -218,7 +246,34 @@
         </div>`;
     }
 
+    // Render fuel estimate
+    function renderFuelEstimate() {
+      const el = document.getElementById('fuel-estimate');
+      const f = TRIP_DATA.fuelEstimate;
+      el.innerHTML = `
+        <div class="fuel-estimate-card">
+          <div class="fuel-row">
+            <span class="fuel-label">Total distance</span>
+            <span class="fuel-value">${f.totalMiles} miles</span>
+          </div>
+          <div class="fuel-row">
+            <span class="fuel-label">Est. fuel needed (~${f.mpg} MPG)</span>
+            <span class="fuel-value">~${f.gallonsNeeded} gallons</span>
+          </div>
+          <div class="fuel-row">
+            <span class="fuel-label">Avg diesel price on route</span>
+            <span class="fuel-value">$${f.avgPricePerGallon.toFixed(2)}/gal</span>
+          </div>
+          <div class="fuel-row fuel-total">
+            <span class="fuel-label">Estimated fuel cost</span>
+            <span class="fuel-value">~$${f.estimatedCost}</span>
+          </div>
+          <div class="fuel-note">Prices as of ${TRIP_DATA.dieselPriceDate}. ${f.note}</div>
+        </div>`;
+    }
+
     // Init
+    renderFuelEstimate();
     renderChecklist();
     renderLeg1();
     renderLeg2();

@@ -1,9 +1,15 @@
 // Trip data for Route Guide
 // All coordinates are [lat, lng] for Leaflet
+// Drive times: "bus estimate" = Google Maps time x 1.3 (55 mph max, frequent stops)
+// Diesel prices: sourced from GasBuddy/Love's/TA-Petro on Mar 29, 2026
+// Sunrise times: from timeanddate.com for April 2026
 
 const TRIP_DATA = {
   title: "Falcon County Park → Lake Whitney → Covington, GA",
   startDate: "2026-04-03",
+  dieselPriceDate: "March 29, 2026",
+  busMpg: 6, // approximate miles per gallon for fuel cost estimates
+  tankSize: 50, // gallons
 
   legs: [
     {
@@ -13,10 +19,20 @@ const TRIP_DATA = {
       endDate: "2026-04-07",
       status: "planned",
       color: "#2d6a4f",
+      totalMiles: 275,
       days: [
         {
           date: "2026-04-03",
           label: "Day 1 — Friday, April 3",
+          sunrise: "7:26 AM",
+          weather: {
+            high: 85,
+            low: 61,
+            conditions: "Hot and dry",
+            rainChance: "13%",
+            wind: "10 mph E",
+            notes: "South TX — warmest leg. Stay hydrated, watch engine temp."
+          },
           stops: [
             {
               type: "start",
@@ -38,7 +54,9 @@ const TRIP_DATA = {
               coords: [28.44, -99.24],
               exitInfo: "I-35 Exit 69",
               miles: 120,
-              driveTime: "~2.5 hrs",
+              driveTime: "~3 hrs 15 min",
+              driveTimeNote: "Google says 2.5 hrs — bus estimate x1.3",
+              dieselPrice: "$5.49/gal",
               amenities: ["81 parking spots", "7 diesel lanes", "Showers", "24/7"],
               starlink: "Open lot, good sky",
               mapsUrl: "https://www.google.com/maps/dir/Falcon+County+Park,+TX/Flying+J+Travel+Center,+921+N+Interstate+35,+Cotulla,+TX+78014"
@@ -48,6 +66,15 @@ const TRIP_DATA = {
         {
           date: "2026-04-04",
           label: "Day 2 — Saturday, April 4",
+          sunrise: "7:25 AM",
+          weather: {
+            high: 84,
+            low: 60,
+            conditions: "Hot and dry",
+            rainChance: "13%",
+            wind: "10 mph E",
+            notes: "Short drive day. Good for bus maintenance check."
+          },
           stops: [
             {
               type: "start",
@@ -61,7 +88,9 @@ const TRIP_DATA = {
               coords: [28.89, -99.10],
               exitInfo: "I-35 Exit 101",
               miles: 35,
-              driveTime: "~40 min",
+              driveTime: "~50 min",
+              driveTimeNote: "Google says 40 min — bus estimate x1.3",
+              dieselPrice: "$5.25/gal",
               amenities: ["175 truck parking spots", "24/7 diesel", "Showers", "Laundry"],
               starlink: "Open lot",
               notes: "Intentionally short day — positions 60 mi south of San Antonio for early push tomorrow",
@@ -72,6 +101,15 @@ const TRIP_DATA = {
         {
           date: "2026-04-05",
           label: "Day 3 — Sunday, April 5",
+          sunrise: "7:18 AM",
+          weather: {
+            high: 80,
+            low: 59,
+            conditions: "Warm, partly cloudy",
+            rainChance: "25%",
+            wind: "8 mph SE",
+            notes: "San Antonio area — slightly cooler than south TX. Possible spring showers."
+          },
           stops: [
             {
               type: "start",
@@ -85,8 +123,10 @@ const TRIP_DATA = {
               coords: [29.28, -98.52],
               exitInfo: "I-35 Exit 144",
               miles: 60,
-              driveTime: "~1.1 hrs",
-              notes: "Fuel if needed",
+              driveTime: "~1 hr 25 min",
+              driveTimeNote: "Google says 1.1 hrs — bus estimate x1.3",
+              dieselPrice: "$5.09/gal",
+              notes: "Fuel if needed. Best price on the route so far.",
               mapsUrl: "https://www.google.com/maps/dir/TA+Petro+Travel+Center,+Pearsall,+TX/Love's+Travel+Stop,+11361+S+I-35,+San+Antonio,+TX"
             },
             {
@@ -95,7 +135,8 @@ const TRIP_DATA = {
               location: "1671 IH-35 S, Ste 401, New Braunfels, TX 78130",
               coords: [29.67, -98.12],
               miles: 35,
-              driveTime: "~40 min from fuel stop",
+              driveTime: "~50 min",
+              driveTimeNote: "Google says 40 min — bus estimate x1.3",
               notes: "24/7",
               mapsUrl: "https://www.google.com/maps/dir/Love's+Travel+Stop,+San+Antonio,+TX/Planet+Fitness,+1671+IH-35+S,+New+Braunfels,+TX"
             },
@@ -105,7 +146,8 @@ const TRIP_DATA = {
               location: "4321 S Interstate 35, San Marcos, TX 78666",
               coords: [29.83, -97.94],
               miles: 20,
-              driveTime: "~25 min from PF",
+              driveTime: "~30 min",
+              driveTimeNote: "Google says 25 min — bus estimate x1.3",
               phone: "5123534122",
               phoneDisplay: "(512) 353-4122",
               amenities: ["Call ahead to confirm overnight OK"],
@@ -118,6 +160,15 @@ const TRIP_DATA = {
         {
           date: "2026-04-06",
           label: "Day 4 — Monday, April 6",
+          sunrise: "7:10 AM",
+          weather: {
+            high: 76,
+            low: 55,
+            conditions: "Mild, breezy",
+            rainChance: "22%",
+            wind: "11 mph S",
+            notes: "Central TX — noticeably cooler. Great driving weather."
+          },
           stops: [
             {
               type: "start",
@@ -131,7 +182,9 @@ const TRIP_DATA = {
               coords: [31.21, -97.18],
               exitInfo: "I-35 Exit 308",
               miles: 75,
-              driveTime: "~1 hr 20 min",
+              driveTime: "~1 hr 45 min",
+              driveTimeNote: "Google says 1 hr 20 min — bus estimate x1.3",
+              dieselPrice: "$5.15/gal",
               mapsUrl: "https://www.google.com/maps/dir/Cracker+Barrel,+San+Marcos,+TX/Love's+Travel+Stop,+Troy,+TX"
             },
             {
@@ -140,7 +193,8 @@ const TRIP_DATA = {
               location: "300 N Valley Mills Dr, Waco, TX 76710",
               coords: [31.54, -97.15],
               miles: 35,
-              driveTime: "~40 min from fuel stop",
+              driveTime: "~50 min",
+              driveTimeNote: "Google says 40 min — bus estimate x1.3",
               notes: "24/7",
               mapsUrl: "https://www.google.com/maps/dir/Love's+Travel+Stop,+Troy,+TX/Planet+Fitness,+300+N+Valley+Mills+Dr,+Waco,+TX"
             },
@@ -151,7 +205,9 @@ const TRIP_DATA = {
               coords: [31.50, -97.18],
               exitInfo: "I-35 Exit 331",
               miles: 5,
-              driveTime: "~10 min from PF",
+              driveTime: "~13 min",
+              driveTimeNote: "Google says 10 min — bus estimate x1.3",
+              dieselPrice: "$5.39/gal cash · $5.45 credit",
               amenities: ["200 parking spots", "9 diesel lanes", "9 showers", "Denny's", "24/7"],
               starlink: "Huge open lot",
               notes: "Alternative: Cracker Barrel, 4275 Interstate 35 N, Waco, TX 76705 (Exit 339). FILL TANK HERE — limited fuel options near Whitney.",
@@ -162,6 +218,15 @@ const TRIP_DATA = {
         {
           date: "2026-04-07",
           label: "Day 5 — Tuesday, April 7",
+          sunrise: "7:09 AM",
+          weather: {
+            high: 75,
+            low: 54,
+            conditions: "Mild, partly cloudy",
+            rainChance: "22%",
+            wind: "11 mph S",
+            notes: "Lake Whitney area — pleasant spring weather. Good for paddleboarding."
+          },
           stops: [
             {
               type: "start",
@@ -174,7 +239,8 @@ const TRIP_DATA = {
               location: "Lake Whitney, TX",
               coords: [31.95, -97.37],
               miles: 35,
-              driveTime: "~45 min",
+              driveTime: "~1 hr",
+              driveTimeNote: "Google says 45 min — bus estimate x1.3. Two-lane roads, slower pace.",
               notes: "Route: TX-6 N / FM-933. Staying 1-2 weeks before heading east.",
               mapsUrl: "https://www.google.com/maps/dir/Flying+J+Travel+Center,+Waco,+TX/Lake+Whitney,+TX"
             }
@@ -234,6 +300,16 @@ const TRIP_DATA = {
       }
     }
   ],
+
+  // Fuel cost estimate for Leg 1
+  fuelEstimate: {
+    totalMiles: 275,
+    mpg: 6,
+    gallonsNeeded: 46, // 275 / 6, rounded up
+    avgPricePerGallon: 5.27, // weighted average of route stops
+    estimatedCost: 242, // 46 * 5.27
+    note: "Based on ~6 MPG and current diesel prices along the route. Actual cost depends on tank level at start."
+  },
 
   checklist: [
     { text: "Fill diesel tank before leaving Falcon", category: "mechanical" },
@@ -319,8 +395,7 @@ function getTripProgress() {
     currentStop = overnights[overnights.length - 1];
     nextStop = null;
   } else {
-    // Find which day we're on
-    const dayIndex = daysElapsed; // 0-indexed
+    const dayIndex = daysElapsed;
     if (dayIndex >= 0 && dayIndex < overnights.length) {
       currentStop = overnights[dayIndex];
       nextStop = dayIndex + 1 < overnights.length ? overnights[dayIndex + 1] : null;
