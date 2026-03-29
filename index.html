@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Route Guide — Trip Itinerary</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>">
+</head>
+<body>
+  <nav class="nav">
+    <span class="nav-title">🚌 Route Guide</span>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Itinerary</a>
+      <a href="map.html" class="nav-link">Map</a>
+    </div>
+  </nav>
+
+  <div class="container" id="app">
+    <!-- Checklist -->
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--orange);">✓</div>
+      Pre-Trip Checklist
+    </div>
+    <div id="checklist"></div>
+
+    <!-- Driver Info -->
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--green-dark); border: 1px solid var(--green-mid);">🚌</div>
+      Daily Routine
+    </div>
+    <div class="driver-info">
+      <strong>Leaves at sunrise (~7am)</strong><br>
+      Drive ~1 hr → Planet Fitness shower<br>
+      Drive ~1 hr → diesel stop<br>
+      Drive ~1 hr → overnight spot by early afternoon<br>
+      <strong>~3 hours driving max/day</strong>, broken into 1-hour hops<br><br>
+      <strong>Bus:</strong> Skoolie, 11 ft tall, diesel, 55 mph max, 50-gal tank (never below half)<br>
+      <strong>Avoids:</strong> Steep grades, toll roads, high overpasses, unsafe overnight areas
+    </div>
+
+    <!-- Leg 1 -->
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--green-mid);">1</div>
+      Leg 1: Falcon → Lake Whitney
+    </div>
+    <div id="leg1-days"></div>
+
+    <!-- Leg 2 -->
+    <div class="section-header">
+      <div class="section-icon" style="background: var(--green-dark); border: 1px solid var(--green-mid);">2</div>
+      Leg 2: Lake Whitney → Covington, GA
+    </div>
+    <div id="leg2-preview"></div>
+
+    <div class="footer">Route Guide — Updated March 2026</div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // Render checklist
+    function renderChecklist() {
+      const el = document.getElementById('checklist');
+      const saved = JSON.parse(localStorage.getItem('checklist') || '{}');
+
+      let html = '<ul class="checklist">';
+      TRIP_DATA.checklist.forEach((item, i) => {
+        const checked = saved[i] || false;
+        const catClass = `cat-${item.category}`;
+        html += `
+          <li class="checklist-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck(${i}, this)">
+            <span class="checklist-text">${item.text}</span>
+            <span class="checklist-category ${catClass}">${item.category}</span>
+          </li>`;
+      });
+      html += '</ul>';
+      el.innerHTML = html;
+    }
+
+    window.toggleCheck = function(index, checkbox) {
+      const saved = JSON.parse(localStorage.getItem('checklist') || '{}');
+      saved[index] = checkbox.checked;
+      localStorage.setItem('checklist', JSON.stringify(saved));
+      checkbox.closest('.checklist-item').classList.toggle('checked', checkbox.checked);
+    };
+
+    // Render stop
+    function renderStop(stop) {
+      const icons = {
+        start: '📍', overnight: '🏕️', fuel: '⛽', shower: '🚿',
+        destination: '🏁', caution: '⚠️', food: '🍽️'
+      };
+
+      if (stop.type === 'caution') {
+        return `
+          <div class="stop">
+            <div class="stop-icon caution">${icons.caution}</div>
+            <div class="stop-content">
+              <div class="caution-box">⚠️ ${stop.name} — ${stop.notes}</div>
+            </div>
+          </div>`;
+      }
+
+      let meta = '';
+      if (stop.miles || stop.driveTime || stop.exitInfo) {
+        meta = '<div class="stop-meta">';
+        if (stop.miles) meta += `<span class="badge badge-miles">${stop.miles} mi</span>`;
+        if (stop.driveTime) meta += `<span class="badge badge-time">${stop.driveTime}</span>`;
+        if (stop.exitInfo) meta += `<span class="badge badge-exit">${stop.exitInfo}</span>`;
+        meta += '</div>';
+      }
+
+      let amenities = '';
+      if (stop.amenities && stop.amenities.length) {
+        amenities = '<div class="stop-amenities">' +
+          stop.amenities.map(a => `<span class="amenity">${a}</span>`).join('') +
+          '</div>';
+      }
+
+      let starlink = '';
+      if (stop.starlink) {
+        starlink = `<div class="starlink-badge">📡 ${stop.starlink}</div>`;
+      }
+
+      let notes = '';
+      if (stop.notes) {
+        notes = `<div class="stop-notes">${stop.notes}</div>`;
+      }
+
+      let actions = '';
+      if (stop.mapsUrl || stop.phone) {
+        actions = '<div class="stop-actions">';
+        if (stop.mapsUrl) {
+          actions += `<a href="${stop.mapsUrl}" target="_blank" class="btn-sm btn-navigate">📍 Navigate</a>`;
+        }
+        if (stop.phone) {
+          actions += `<a href="tel:${stop.phone}" class="btn-sm btn-call">📞 ${stop.phoneDisplay || 'Call'}</a>`;
+        }
+        actions += '</div>';
+      }
+
+      return `
+        <div class="stop">
+          <div class="stop-icon ${stop.type}">${icons[stop.type] || '📍'}</div>
+          <div class="stop-content">
+            <div class="stop-name">${stop.name}</div>
+            ${stop.location ? `<div class="stop-location">${stop.location}</div>` : ''}
+            ${meta}
+            ${amenities}
+            ${starlink}
+            ${notes}
+            ${actions}
+          </div>
+        </div>`;
+    }
+
+    // Render Leg 1
+    function renderLeg1() {
+      const el = document.getElementById('leg1-days');
+      const leg = TRIP_DATA.legs[0];
+      let html = '';
+
+      leg.days.forEach(day => {
+        // Calculate total miles for the day
+        const totalMiles = day.stops.reduce((sum, s) => sum + (s.miles || 0), 0);
+
+        html += `<div class="day-card">
+          <div class="day-header">
+            <span class="day-label">${day.label}</span>
+            ${totalMiles ? `<span class="day-miles">${totalMiles} mi total</span>` : ''}
+          </div>`;
+
+        day.stops.forEach(stop => {
+          html += renderStop(stop);
+        });
+
+        html += '</div>';
+      });
+
+      el.innerHTML = html;
+    }
+
+    // Render Leg 2
+    function renderLeg2() {
+      const el = document.getElementById('leg2-preview');
+      const leg = TRIP_DATA.legs[1];
+
+      let notesHtml = leg.notes.map(n => `<li>${n}</li>`).join('');
+      let stopsHtml = leg.preliminaryStops.map(s => `
+        <div class="preliminary-stop">
+          <div class="stop-name">${s.name}</div>
+          <div class="stop-location">${s.location} — ${s.details}</div>
+          ${s.phone ? `<a href="tel:${s.phone}" class="btn-sm btn-call" style="margin-top:6px">📞 ${s.phoneDisplay}</a>` : ''}
+        </div>
+      `).join('');
+
+      el.innerHTML = `
+        <div class="leg2-preview">
+          <h3>Route: ${leg.route}</h3>
+          <div class="leg2-route">Duration: ${leg.duration}</div>
+
+          <div class="section-header" style="margin-top:12px; font-size:13px;">
+            <div class="section-icon" style="background: var(--surface-raised); font-size:12px;">📋</div>
+            Camping Requirements
+          </div>
+          <ul class="leg2-notes">${notesHtml}</ul>
+
+          <div class="stop-notes" style="margin-bottom:12px;">
+            <strong>Avoids:</strong> ${leg.avoids}
+          </div>
+
+          <div class="section-header" style="margin-top:12px; font-size:13px;">
+            <div class="section-icon" style="background: var(--green-dark); font-size:12px;">🏕️</div>
+            Preliminary Camping Stops
+          </div>
+          ${stopsHtml}
+        </div>`;
+    }
+
+    // Init
+    renderChecklist();
+    renderLeg1();
+    renderLeg2();
+  </script>
+</body>
+</html>
